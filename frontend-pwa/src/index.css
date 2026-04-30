@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #7C3AED;
+  --brand-primary-hover: #6D28D9;
+  --brand-primary-light: #EDE9FE;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #3B82F6;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* html5-qrcode video element: fill its container */
+#qr-scanner-box video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+#qr-scanner-box {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 400px;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
