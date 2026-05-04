@@ -41,7 +41,12 @@ class Assignment(Base):
     )
 
     action: Mapped[AssignmentAction] = mapped_column(
-        Enum(AssignmentAction, name="assignment_action"), nullable=False
+        Enum(
+            AssignmentAction,
+            name="assignment_action",
+            values_callable=lambda x: [e.value for e in x],
+        ),
+        nullable=False,
     )
     location: Mapped[str | None] = mapped_column(String(200))
     note: Mapped[str | None] = mapped_column(Text)

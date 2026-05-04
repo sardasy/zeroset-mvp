@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision: str = "0003"
 down_revision: str | None = "0002"
@@ -17,9 +18,11 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    # Create enum type
-    inventory_audit_status = sa.Enum("open", "closed", name="inventory_audit_status")
-    inventory_audit_status.create(op.get_bind())
+    # Create enum type (idempotent)
+    inventory_audit_status = postgresql.ENUM(
+        "open", "closed", name="inventory_audit_status", create_type=True
+    )
+    inventory_audit_status.create(op.get_bind(), checkfirst=True)
 
     op.create_table(
         "inventory_audits",
@@ -27,7 +30,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(200), nullable=False),
         sa.Column(
             "status",
-            sa.Enum("open", "closed", name="inventory_audit_status", create_type=False),
+            postgresql.ENUM("open", "closed", name="inventory_audit_status", create_type=False),
             nullable=False,
             server_default="open",
         ),
@@ -89,4 +92,4 @@ def downgrade() -> None:
     op.drop_index("idx_inventory_scans_audit_id", table_name="inventory_scans")
     op.drop_table("inventory_scans")
     op.drop_table("inventory_audits")
-    sa.Enum(name="inventory_audit_status").drop(op.get_bind())
+    postgresql.ENUM(name="inventory_audit_status").drop(op.get_bind(), checkfirst=True)

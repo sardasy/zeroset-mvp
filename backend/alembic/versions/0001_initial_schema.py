@@ -75,12 +75,12 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("asset_no", sa.String(32), nullable=False),
         sa.Column("qr_token", sa.String(64), nullable=False),
-        sa.Column("category", sa.Enum("pc", "notebook", "monitor", "printer", name="asset_category"), nullable=False),
+        sa.Column("category", postgresql.ENUM("pc", "notebook", "monitor", "printer", name="asset_category", create_type=False), nullable=False),
         sa.Column("model", sa.String(200), nullable=False),
         sa.Column("serial", sa.String(100), nullable=True),
         sa.Column(
             "status",
-            sa.Enum("available", "assigned", "maintenance", "retired", name="asset_status"),
+            postgresql.ENUM("available", "assigned", "maintenance", "retired", name="asset_status", create_type=False),
             nullable=False,
             server_default="available",
         ),
@@ -129,7 +129,7 @@ def upgrade() -> None:
         ),
         sa.Column(
             "action",
-            sa.Enum("assigned", "returned", "moved", name="assignment_action"),
+            postgresql.ENUM("assigned", "returned", "moved", name="assignment_action", create_type=False),
             nullable=False,
         ),
         sa.Column("location", sa.String(200), nullable=True),
