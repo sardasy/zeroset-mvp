@@ -22,7 +22,11 @@ class InventoryAudit(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     status: Mapped[InventoryAuditStatus] = mapped_column(
-        Enum(InventoryAuditStatus, name="inventory_audit_status"),
+        Enum(
+            InventoryAuditStatus,
+            name="inventory_audit_status",
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=InventoryAuditStatus.OPEN,
         nullable=False,
     )

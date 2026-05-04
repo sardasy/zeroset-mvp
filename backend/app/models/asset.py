@@ -35,13 +35,23 @@ class Asset(Base):
     qr_token: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
 
     category: Mapped[AssetCategory] = mapped_column(
-        Enum(AssetCategory, name="asset_category"), nullable=False, index=True
+        Enum(
+            AssetCategory,
+            name="asset_category",
+            values_callable=lambda x: [e.value for e in x],
+        ),
+        nullable=False,
+        index=True,
     )
     model: Mapped[str] = mapped_column(String(200), nullable=False)
     serial: Mapped[str | None] = mapped_column(String(100))
 
     status: Mapped[AssetStatus] = mapped_column(
-        Enum(AssetStatus, name="asset_status"),
+        Enum(
+            AssetStatus,
+            name="asset_status",
+            values_callable=lambda x: [e.value for e in x],
+        ),
         default=AssetStatus.AVAILABLE,
         nullable=False,
         index=True,
