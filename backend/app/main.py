@@ -9,7 +9,16 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1 import assets, assignments, audit_logs, auth, employees, inventory, stats
+from app.api.v1 import (
+    assets,
+    assignments,
+    audit_logs,
+    auth,
+    bot_callback,
+    employees,
+    inventory,
+    stats,
+)
 from app.config import settings
 from app.core import scheduler
 from app.core.metrics import metrics_response, prometheus_middleware
@@ -54,6 +63,7 @@ app.include_router(employees.router, prefix="/api/v1/employees", tags=["employee
 app.include_router(stats.router, prefix="/api/v1/stats", tags=["stats"])
 app.include_router(inventory.router, prefix="/api/v1/inventory", tags=["inventory"])
 app.include_router(audit_logs.router, prefix="/api/v1/audit-logs", tags=["audit-logs"])
+app.include_router(bot_callback.router, prefix="/api/v1/bot", tags=["bot"])
 
 
 @app.get("/metrics", include_in_schema=False)
