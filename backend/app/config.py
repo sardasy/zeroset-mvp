@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     nw_bot_id: str = ""
     nw_notification_channel_id: str = ""
     nw_dept_channels: str = "{}"
+    # Phase 2-A: HMAC-SHA256 secret used to verify X-WORKS-Signature on
+    # inbound bot callback events. Leaving this empty disables the callback
+    # endpoint (every request is rejected with 503).
+    nw_bot_secret: str = ""
 
 
 @lru_cache

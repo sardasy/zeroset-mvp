@@ -10,6 +10,9 @@ Docs: https://developers.worksmobile.com/kr/docs/bot-api
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -186,6 +189,34 @@ class NaverWorksClient:
             )
         if resp.status_code not in (200, 201):
             raise NaverWorksError(f"send DM failed: {resp.status_code} {resp.text}")
+
+    # ─── Bot Callback (Phase 2-A) ────────────────────────────────────────
+
+    @staticmethod
+    def verify_callback_signature(raw_body: bytes, header_signature: str | None) -> bool:
+        """Verify the X-WORKS-Signature header on an inbound bot callback.
+
+        NW signs each webhook POST as base64(HMAC_SHA256(NW_BOT_SECRET, raw_body)).
+        Returns False if NW_BOT_SECRET is unset or the signature does not match.
+        Constant-time comparison guards against timing oracles.
+
+        Read settings on each call so tests that toggle ``settings.nw_bot_secret``
+        between cases don't need to recreate the client.
+        """
+        secret = settings.nw_bot_secret
+        if not secret or not header_signature:
+            return False
+        digest = hmac.new(secret.encode(), raw_body, hashlib.sha256).digest()
+        expected = base64.b64encode(digest).decode()
+        return hmac.compare_digest(expected, header_signature)
+
+    async def reply_to_channel(self, *, channel_id: str, text: str) -> None:
+        """Reply to a channel discovered from a callback event source.channelId.
+
+        Thin wrapper over :meth:`send_text_message` that makes the Phase 2-A
+        intent (responding to an inbound message) explicit at call sites.
+        """
+        await self.send_text_message(channel_id=channel_id, text=text)
 
     # ─── Directory API (직원 동기화) ────────────────────────────────────
 
